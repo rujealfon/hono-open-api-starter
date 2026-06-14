@@ -35,40 +35,53 @@ npx degit w3cj/hono-open-api-starter my-api
 cd my-api
 ```
 
-Create `.env` file
+Install dependencies
+
+```sh
+bun install
+```
+
+### PostgreSQL
+
+This project uses a local PostgreSQL database. Make sure you have PostgreSQL running locally, then create the databases:
+
+```sh
+createdb hono_open_api
+createdb hono_open_api_test
+```
+
+Create `.env` file and update the connection string if your Postgres uses different credentials:
 
 ```sh
 cp .env.example .env
 ```
 
-Install dependencies
-
-```sh
-pnpm install
+```
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hono_open_api
 ```
 
-Create sqlite db / push schema
+Run migrations
 
 ```sh
-pnpm drizzle-kit push
+bunx drizzle-kit migrate
 ```
 
 Run
 
 ```sh
-pnpm dev
+bun dev
 ```
 
 Lint
 
 ```sh
-pnpm lint
+bun lint
 ```
 
 Test
 
 ```sh
-pnpm test
+bun test
 ```
 
 ## Code Tour
