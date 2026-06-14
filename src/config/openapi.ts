@@ -1,7 +1,7 @@
 import { swaggerUI } from "@hono/swagger-ui";
 import { Scalar } from "@scalar/hono-api-reference";
 
-import type { AppOpenAPI } from "./types";
+import type { AppOpenAPI } from "@/lib/types";
 
 import packageJSON from "../../package.json" with { type: "json" };
 

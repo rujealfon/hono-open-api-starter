@@ -1,39 +1,30 @@
-import { eq } from "drizzle-orm";
 import * as HttpStatusCodes from "stoker/http-status-codes";
 import * as HttpStatusPhrases from "stoker/http-status-phrases";
 
 import type { AppRouteHandler } from "@/lib/types";
+import type { CreateRoute, GetOneRoute, ListRoute, PatchRoute, RemoveRoute } from "@/routes/tasks";
 
-import db from "@/db";
-import { tasks } from "@/db/schema";
 import { ZOD_ERROR_CODES, ZOD_ERROR_MESSAGES } from "@/lib/constants";
-
-import type { CreateRoute, GetOneRoute, ListRoute, PatchRoute, RemoveRoute } from "./tasks.routes";
+import * as TaskService from "@/app/services/task.service";
 
 export const list: AppRouteHandler<ListRoute> = async (c) => {
-  const tasks = await db.query.tasks.findMany();
+  const tasks = await TaskService.listTasks();
   return c.json(tasks);
 };
 
 export const create: AppRouteHandler<CreateRoute> = async (c) => {
   const task = c.req.valid("json");
-  const [inserted] = await db.insert(tasks).values(task).returning();
+  const inserted = await TaskService.createTask(task);
   return c.json(inserted, HttpStatusCodes.OK);
 };
 
 export const getOne: AppRouteHandler<GetOneRoute> = async (c) => {
   const { id } = c.req.valid("param");
-  const task = await db.query.tasks.findFirst({
-    where(fields, operators) {
-      return operators.eq(fields.id, id);
-    },
-  });
+  const task = await TaskService.getTask(id);
 
   if (!task) {
     return c.json(
-      {
-        message: HttpStatusPhrases.NOT_FOUND,
-      },
+      { message: HttpStatusPhrases.NOT_FOUND },
       HttpStatusCodes.NOT_FOUND,
     );
   }
@@ -64,16 +55,11 @@ export const patch: AppRouteHandler<PatchRoute> = async (c) => {
     );
   }
 
-  const [task] = await db.update(tasks)
-    .set(updates)
-    .where(eq(tasks.id, id))
-    .returning();
+  const task = await TaskService.patchTask(id, updates);
 
   if (!task) {
     return c.json(
-      {
-        message: HttpStatusPhrases.NOT_FOUND,
-      },
+      { message: HttpStatusPhrases.NOT_FOUND },
       HttpStatusCodes.NOT_FOUND,
     );
   }
@@ -83,14 +69,11 @@ export const patch: AppRouteHandler<PatchRoute> = async (c) => {
 
 export const remove: AppRouteHandler<RemoveRoute> = async (c) => {
   const { id } = c.req.valid("param");
-  const result = await db.delete(tasks)
-    .where(eq(tasks.id, id));
+  const deleted = await TaskService.removeTask(id);
 
-  if (result.rowsAffected === 0) {
+  if (!deleted) {
     return c.json(
-      {
-        message: HttpStatusPhrases.NOT_FOUND,
-      },
+      { message: HttpStatusPhrases.NOT_FOUND },
       HttpStatusCodes.NOT_FOUND,
     );
   }
