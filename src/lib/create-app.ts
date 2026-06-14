@@ -5,7 +5,7 @@ import { requestId } from "hono/request-id";
 import { notFound, onError, serveEmojiFavicon } from "stoker/middlewares";
 import { defaultHook } from "stoker/openapi";
 
-import { pinoLogger } from "@/middlewares/pino-logger";
+import { pinoLogger } from "@/app/http/middleware/pino-logger";
 
 import type { AppBindings, AppOpenAPI } from "./types";
 

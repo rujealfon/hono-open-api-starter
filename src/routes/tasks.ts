@@ -3,8 +3,10 @@ import * as HttpStatusCodes from "stoker/http-status-codes";
 import { jsonContent, jsonContentRequired } from "stoker/openapi/helpers";
 import { createErrorSchema, IdParamsSchema } from "stoker/openapi/schemas";
 
-import { insertTasksSchema, patchTasksSchema, selectTasksSchema } from "@/db/schema";
+import { insertTasksSchema, patchTasksSchema, selectTasksSchema } from "@/app/models/task";
 import { notFoundSchema } from "@/lib/constants";
+import { createRouter } from "@/lib/create-app";
+import * as handlers from "@/app/http/controllers/task.controller";
 
 const tags = ["Tasks"];
 
@@ -120,3 +122,12 @@ export type CreateRoute = typeof create;
 export type GetOneRoute = typeof getOne;
 export type PatchRoute = typeof patch;
 export type RemoveRoute = typeof remove;
+
+const router = createRouter()
+  .openapi(list, handlers.list)
+  .openapi(create, handlers.create)
+  .openapi(getOne, handlers.getOne)
+  .openapi(patch, handlers.patch)
+  .openapi(remove, handlers.remove);
+
+export default router;

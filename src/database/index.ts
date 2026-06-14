@@ -3,7 +3,7 @@ import postgres from "postgres";
 
 import env from "@/env";
 
-import * as schema from "./schema";
+import * as schema from "@/app/models/task";
 
 const client = postgres(env.DATABASE_URL);
 
