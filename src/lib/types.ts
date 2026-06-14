@@ -2,9 +2,15 @@ import type { OpenAPIHono, RouteConfig, RouteHandler } from "@hono/zod-openapi";
 import type { Schema } from "hono";
 import type { PinoLogger } from "hono-pino";
 
+export type JWTPayload = {
+  sub: number;
+  email: string;
+};
+
 export interface AppBindings {
   Variables: {
     logger: PinoLogger;
+    jwtPayload: JWTPayload;
   };
 };
 

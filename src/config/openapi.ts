@@ -1,4 +1,3 @@
-import { swaggerUI } from "@hono/swagger-ui";
 import { Scalar } from "@scalar/hono-api-reference";
 
 import type { AppOpenAPI } from "@/lib/types";
@@ -6,6 +5,12 @@ import type { AppOpenAPI } from "@/lib/types";
 import packageJSON from "../../package.json" with { type: "json" };
 
 export default function configureOpenAPI(app: AppOpenAPI) {
+  app.openAPIRegistry.registerComponent("securitySchemes", "Bearer", {
+    type: "http",
+    scheme: "bearer",
+    bearerFormat: "JWT",
+  });
+
   app.doc("/doc", {
     openapi: "3.0.0",
     info: {
@@ -15,14 +20,7 @@ export default function configureOpenAPI(app: AppOpenAPI) {
   });
 
   app.get(
-    "/swagger",
-    swaggerUI({
-      url: "/doc",
-    }),
-  );
-
-  app.get(
-    "/scalar",
+    "/",
     Scalar({
       url: "/doc",
       theme: "kepler",

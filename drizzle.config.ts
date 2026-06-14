@@ -3,7 +3,7 @@ import { defineConfig } from "drizzle-kit";
 import env from "@/env";
 
 export default defineConfig({
-  schema: "./src/app/models/task.ts",
+  schema: "./src/database/schema.ts",
   out: "./src/database/migrations",
   dialect: "postgresql",
   dbCredentials: {
